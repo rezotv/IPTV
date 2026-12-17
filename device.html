@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Device Login - Zh4ckz Player</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+    <style>
+        :root {
+            --primary: #f59e0b;
+            /* Orange/Gold accent */
+            --primary-hover: #d97706;
+            --bg-color: #050505;
+            --card-bg: rgba(15, 15, 20, 0.7);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --text-main: #ffffff;
+            --text-muted: #9ca3af;
+            --danger: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* Abstract Dark Background */
+        .bg-image {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            object-fit: cover;
+            z-index: -2;
+            opacity: 0.3;
+            /* Placeholder for a cool dark movie/tv background if you have one */
+            background: radial-gradient(circle at top right, #301f05, #000 70%);
+        }
+
+        .bg-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(to right, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.6) 100%);
+            z-index: -1;
+        }
+
+        /* Navbar */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            background: #fff;
+            color: #000;
+        }
+
+        nav .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 24px;
+            color: #000;
+            text-decoration: none;
+        }
+
+        nav .logo img {
+            height: 40px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .nav-links a {
+            color: #000;
+            text-decoration: none;
+            text-transform: uppercase;
+        }
+
+        .btn-manage {
+            background: var(--primary);
+            color: #fff;
+            padding: 10px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        /* Main Content */
+        .container {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 60px 8%;
+            flex: 1;
+        }
+
+        .header-text {
+            margin-bottom: 40px;
+        }
+
+        .header-text h1 {
+            font-size: 3.5rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .header-text p {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+        }
+
+        /* Login Box */
+        .login-box {
+            background: var(--card-bg);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 40px;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 30px;
+        }
+
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 15px;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom: 2px solid var(--primary);
+        }
+
+        .login-box h2 {
+            color: var(--primary);
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #fff;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .input-group input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid var(--border-color);
+            color: #fff;
+            padding: 12px 5px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .input-group input:focus {
+            border-bottom-color: var(--primary);
+        }
+
+        .captcha-box {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .captcha-image {
+            background: #1a1a1a;
+            padding: 10px 20px;
+            font-size: 24px;
+            font-family: monospace;
+            letter-spacing: 5px;
+            color: var(--primary);
+            border: 1px solid #333;
+            border-radius: 6px;
+            user-select: none;
+            position: relative;
+            overflow: hidden;
+            font-weight: bold;
+        }
+
+        /* Fake Captcha Noise */
+        .captcha-image::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: repeating-linear-gradient(45deg, transparent, transparent 4px, rgba(255, 255, 255, 0.1) 4px, rgba(255, 255, 255, 0.1) 5px);
+            pointer-events: none;
+        }
+
+        .btn-refresh {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .btn-refresh:hover {
+            color: #fff;
+        }
+
+        .btn-login {
+            width: 100%;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 16px;
+            font-size: 1.1rem;
+            font-weight: 800;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-top: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-login:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-login:disabled {
+            background: #555;
+            cursor: not-allowed;
+        }
+
+        #error-msg {
+            color: var(--danger);
+            text-align: center;
+            margin-top: 15px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            nav {
+                padding: 15px 20px;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .header-text h1 {
+                font-size: 2.5rem;
+            }
+
+            .container {
+                padding: 40px 5%;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="../css/i18n.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="bg-image"></div>
+    <div class="bg-overlay"></div>
+
+    <nav>
+        <a href="/" class="logo">
+            <img src="/image/Zplayer.svg" alt="Z Player"> Z Player
+        </a>
+        <div style="display:flex;align-items:center;gap:12px;">
+            <a href="/contact-us.html" class="btn-manage" style="background:transparent;border:1px solid #ccc;color:#000;"
+                data-i18n="dash_contact">Contact</a>
+            <div id="lang-switcher-mount"></div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="header-text">
+            <h1 data-i18n="dev_title">Manage Your Playlist</h1>
+            <p data-i18n="dev_subtitle">Do It Simply Wherever You Go</p>
+        </div>
+
+        <div class="login-box">
+            <h2 data-i18n="dev_login_title">Login to Your Device</h2>
+
+            <form id="device-login-form">
+                <div class="input-group">
+                    <label data-i18n="dev_mac">Mac Address *</label>
+                    <input type="text" id="mac-input" data-i18n-placeholder="dev_mac_ph" placeholder="e.g. 00:1A:2B:3C:4D:5E" required>
+                </div>
+
+                <div class="input-group">
+                    <label data-i18n="dev_device_key">Device Key *</label>
+                    <input type="password" id="key-input" data-i18n-placeholder="dev_key_ph" placeholder="Enter your device key" required>
+                </div>
+
+                <div class="input-group">
+                    <label data-i18n="dev_captcha">Captcha *</label>
+                    <div class="captcha-box">
+                        <div class="captcha-image" id="captcha-display">X7</div>
+                    </div>
+                    <input type="text" id="captcha-input" data-i18n-placeholder="dev_captcha_ph" placeholder="Enter captcha" required
+                        style="margin-bottom: 5px;">
+                    <button type="button" class="btn-refresh" onclick="generateCaptcha()"><i
+                            class="fas fa-sync-alt"></i> <span data-i18n="dev_refresh_captcha">Refresh Captcha</span></button>
+                </div>
+
+                <button type="submit" class="btn-login" id="login-btn" data-i18n="dev_login_btn">Login</button>
+                <div id="error-msg" data-i18n="dev_error_invalid">Invalid MAC Address or Device Key</div>
+            </form>
+        </div>
+    </div>
+
+    <script type="module">
+        import { db } from '../js/firebase-init.js';
+        import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        let currentCaptcha = "";
+
+        async function loginDevice(mac, key, skipCaptcha = false) {
+            const btn = document.getElementById('login-btn');
+            const errorMsg = document.getElementById('error-msg');
+            errorMsg.style.display = 'none';
+
+            if (!skipCaptcha) {
+                const captchaInput = document.getElementById('captcha-input').value.trim().toUpperCase();
+                if (captchaInput !== currentCaptcha) {
+                    errorMsg.innerText = "Invalid Captcha! Please try again.";
+                    errorMsg.style.display = 'block';
+                    generateCaptcha();
+                    return false;
+                }
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Authenticating...';
+
+            try {
+                const docRef = doc(db, "devices", mac);
+                const docSnap = await getDoc(docRef);
+
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    if (data.deviceKey === key || data.key === key) {
+                        localStorage.setItem('zh4ckz_device_session', JSON.stringify({
+                            mac: data.macAddress || mac,
+                            key: key,
+                            docId: docSnap.id,
+                            expiry: data.expiryDate || '2026-06-22'
+                        }));
+                        window.location.href = '/api/dashboard';
+                        return true;
+                    }
+                    errorMsg.innerText = "Invalid Device Key!";
+                    errorMsg.style.display = 'block';
+                } else {
+                    errorMsg.innerText = "Device not registered! Please open the APK at least once.";
+                    errorMsg.style.display = 'block';
+                }
+            } catch (error) {
+                console.error("Login Error:", error);
+                errorMsg.innerText = "Connection error. Ensure Firestore Rules allow read access.";
+                errorMsg.style.display = 'block';
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = 'Login';
+                if (!skipCaptcha) generateCaptcha();
+            }
+            return false;
+        }
+
+        // Simple Captcha Generator
+        window.generateCaptcha = function () {
+            const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+            let captcha = "";
+            for (let i = 0; i < 2; i++) {
+                captcha += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            currentCaptcha = captcha;
+            document.getElementById('captcha-display').innerText = captcha;
+        };
+
+        // Format MAC Address dynamically (Matched with APK logic)
+        document.getElementById('mac-input').addEventListener('input', function (e) {
+            // Auto-convert letter O to number 0 to prevent user errors
+            let val = e.target.value.replace(/O/gi, '0');
+            // Only allow hex characters
+            val = val.replace(/[^a-fA-F0-9]/g, '').toUpperCase();
+            if (val.length > 12) val = val.substring(0, 12);
+            let formatted = val.match(/.{1,2}/g)?.join(':') || val;
+            e.target.value = formatted;
+        });
+
+        document.getElementById('device-login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const mac = document.getElementById('mac-input').value.trim();
+            const key = document.getElementById('key-input').value.trim();
+            await loginDevice(mac, key, false);
+        });
+
+        // Initialize Captcha on load
+        generateCaptcha();
+
+        // Pre-fill from APK query params (?mac=...&key=...)
+        const params = new URLSearchParams(window.location.search);
+        const macParam = params.get('mac');
+        const keyParam = params.get('key');
+        const fromApk = params.get('from') === 'apk';
+        if (macParam) document.getElementById('mac-input').value = decodeURIComponent(macParam);
+        if (keyParam) document.getElementById('key-input').value = decodeURIComponent(keyParam);
+
+        if (localStorage.getItem('zh4ckz_device_session')) {
+            window.location.href = '/api/dashboard';
+        } else if (fromApk && macParam && keyParam) {
+            loginDevice(decodeURIComponent(macParam), decodeURIComponent(keyParam), true);
+        }
+    </script>
+    <script src="../js/i18n.js"></script>
+    <script src="../js/panel-i18n.js"></script>
+</body>
+
+</html>

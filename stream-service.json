@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "enabled": false,
+  "status": "standby",
+  "message": "Static catalog mode"
+}

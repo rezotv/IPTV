@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Manage Playlists - Zh4ckz Player</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+    <style>
+        :root {
+            --primary: #f59e0b;
+            --primary-hover: #d97706;
+            --bg-dark: #0f1014;
+            --bg-sidebar: #16181d;
+            --bg-panel: #1e2028;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --danger: #ef4444;
+            --success: #10b981;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            overflow-x: hidden;
+        }
+
+        /* Top Navbar */
+        .top-navbar {
+            position: fixed;
+            top: 0;
+            left: 260px;
+            right: 0;
+            height: 70px;
+            background: rgba(22, 24, 29, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 0 40px;
+            z-index: 100;
+        }
+
+        .top-navbar .nav-links {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .top-navbar a.nav-home {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .top-navbar a.nav-home:hover {
+            color: var(--primary);
+        }
+
+        .account-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.95rem;
+        }
+
+        .account-row:last-child {
+            border-bottom: none;
+        }
+
+        .account-row .label {
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .account-row .value {
+            color: #fff;
+            font-weight: 600;
+            text-align: right;
+            word-break: break-all;
+        }
+
+        /* Dil seçici navbar içinde — fixed overlay logo/profil üstüne binmesin */
+        .lang-fixed {
+            display: none !important;
+        }
+
+        .top-navbar #lang-switcher-mount {
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .top-navbar .lang-switcher-modern {
+            position: relative;
+        }
+
+        .top-navbar .lang-switcher-trigger {
+            padding: 0.35rem 0.65rem;
+            font-size: 0.78rem;
+            min-width: auto;
+            border-radius: 8px;
+        }
+
+        .top-navbar .lang-dropdown-panel {
+            z-index: 200;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 260px;
+            height: 100vh;
+            background: var(--bg-sidebar);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            z-index: 101;
+        }
+
+        .sidebar-logo {
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .sidebar-logo img {
+            height: 45px;
+        }
+
+        .sidebar-menu {
+            display: flex;
+            flex-direction: column;
+            padding: 20px 0;
+            gap: 5px;
+            flex: 1;
+        }
+
+        .menu-item {
+            padding: 15px 30px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+            background: none;
+            border-top: none;
+            border-right: none;
+            border-bottom: none;
+            width: 100%;
+            text-align: left;
+            font-size: inherit;
+            cursor: pointer;
+        }
+
+        .menu-item i {
+            font-size: 1.1rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        .menu-item:hover {
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .menu-item.active {
+            color: var(--primary);
+            background: rgba(245, 158, 11, 0.05);
+            border-left-color: var(--primary);
+        }
+
+        .sidebar-socials a:hover {
+            color: var(--primary) !important;
+            transform: scale(1.1);
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 260px;
+            margin-top: 70px;
+            padding: 40px;
+            flex: 1;
+            width: calc(100% - 260px);
+        }
+
+        /* Stats Header */
+        .stats-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .stat-cards {
+            display: flex;
+            gap: 20px;
+        }
+
+        .stat-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            border-radius: 16px;
+            min-width: 200px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .stat-card .label {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-card .value {
+            color: #fff;
+            font-size: 1.4rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .stat-card .value i {
+            color: var(--primary);
+            font-size: 1.2rem;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .apk-portal-info {
+            margin-top: 16px;
+            padding: 14px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            background: rgba(245, 158, 11, 0.06);
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            line-height: 1.5;
+        }
+
+        .apk-portal-info strong {
+            color: #fff;
+        }
+
+        .apk-portal-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .apk-portal-tag {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border-color);
+            color: #fff;
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+        }
+
+        .apk-preset-btn {
+            margin-top: 10px;
+            margin-right: 8px;
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.82rem;
+        }
+
+        .apk-preset-btn:hover {
+            background: rgba(245, 158, 11, 0.12);
+        }
+
+        .btn-action {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+        }
+
+        .btn-action:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        .device-key-badge {
+            background: #000;
+            border: 1px solid #333;
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .device-key-badge:hover {
+            background: #111;
+        }
+
+        /* Table Container */
+        .table-container {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .search-bar {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .search-bar input {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-color);
+            padding: 10px 15px;
+            border-radius: 8px;
+            color: #fff;
+            width: 300px;
+            outline: none;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px 20px;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        td {
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.95rem;
+            color: #cbd5e1;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .type-badge {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--primary);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        .td-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .icon-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .icon-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .icon-btn.play {
+            color: var(--success);
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .icon-btn.play:hover {
+            background: rgba(16, 185, 129, 0.2);
+        }
+
+        .icon-btn.edit {
+            color: var(--primary);
+            background: rgba(245, 158, 11, 0.1);
+        }
+
+        .icon-btn.edit:hover {
+            background: rgba(245, 158, 11, 0.2);
+        }
+
+        .icon-btn.delete {
+            color: var(--danger);
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .icon-btn.delete:hover {
+            background: rgba(239, 68, 68, 0.2);
+        }
+
+        .playlist-checkbox {
+            accent-color: var(--primary);
+            cursor: pointer;
+            width: 18px;
+            height: 18px;
+            vertical-align: middle;
+        }
+
+        /* Custom Switch for Active Status */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 22px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #334155;
+            transition: .3s;
+            border-radius: 22px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 14px;
+            width: 14px;
+            left: 4px;
+            bottom: 4px;
+            background-color: #94a3b8;
+            transition: .3s;
+            border-radius: 50%;
+        }
+
+        input:checked+.slider {
+            background-color: rgba(16, 185, 129, 0.2);
+            border-color: rgba(16, 185, 129, 0.4);
+        }
+
+        input:checked+.slider:before {
+            transform: translateX(20px);
+            background-color: #10b981;
+            box-shadow: 0 0 8px rgba(16, 185, 129, 0.6);
+        }
+
+        .active-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #10b981;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: rgba(16, 185, 129, 0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            margin-top: 3px;
+        }
+
+        .inactive-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: rgba(100, 116, 139, 0.05);
+            padding: 2px 6px;
+            border-radius: 4px;
+            border: 1px solid rgba(100, 116, 139, 0.1);
+            margin-top: 3px;
+        }
+
+        /* Modals */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: 0.3s;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            width: 450px;
+            border-radius: 20px;
+            padding: 30px;
+            transform: translateY(20px);
+            transition: 0.3s;
+        }
+
+        .modal-overlay.active .modal {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .modal-header h3 {
+            font-size: 1.3rem;
+            color: #fff;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+
+        .input-group {
+            margin-bottom: 18px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .input-group input {
+            width: 100%;
+            background: #0f1014;
+            border: 1px solid var(--border-color);
+            color: #fff;
+            padding: 12px 15px;
+            border-radius: 8px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .input-group input:focus {
+            border-color: var(--primary);
+        }
+
+        .btn-submit {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 14px;
+            width: 100%;
+            font-size: 1rem;
+            font-weight: 700;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        /* Mobile / portrait — APK Device Portal & phone browsers */
+        @media (max-width: 900px) {
+            body {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+            }
+
+            .sidebar-logo {
+                height: 56px;
+            }
+
+            .sidebar-logo img {
+                height: 36px;
+            }
+
+            .sidebar-menu {
+                flex-direction: row;
+                flex-wrap: wrap;
+                padding: 8px 10px;
+                gap: 6px;
+                flex: 0;
+            }
+
+            .sidebar-menu hr,
+            .sidebar-socials {
+                display: none !important;
+            }
+
+            .menu-item {
+                padding: 10px 12px;
+                border-left: none;
+                border-radius: 8px;
+                font-size: 0.8rem;
+                gap: 8px;
+            }
+
+            .menu-item i {
+                font-size: 0.95rem;
+            }
+
+            .top-navbar {
+                position: sticky;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 56px;
+                padding: 0 16px;
+            }
+
+            .main-content {
+                margin-left: 0;
+                margin-top: 0;
+                width: 100%;
+                padding: 16px;
+            }
+
+            .stats-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .stat-cards {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .stat-card {
+                min-width: unset;
+                width: 100%;
+            }
+
+            .action-buttons {
+                flex-wrap: wrap;
+                width: 100%;
+            }
+
+            .btn-action {
+                flex: 1;
+                min-width: 140px;
+                justify-content: center;
+            }
+
+            .search-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-bar input {
+                width: 100%;
+            }
+
+            .table-container {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            table {
+                min-width: 640px;
+            }
+
+            .modal {
+                width: calc(100% - 32px);
+                max-width: 450px;
+                padding: 22px;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="../css/i18n.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <img src="/image/Zplayer.svg" alt="Z Player">
+        </div>
+        <div class="sidebar-menu">
+            <span class="menu-item active"><i class="fas fa-list-alt"></i> <span
+                    data-i18n="dash_manage_playlists">Manage Playlists</span></span>
+            <button type="button" class="menu-item" onclick="openModal('accountModal')"><i class="fas fa-user"></i>
+                <span data-i18n="dash_account">Account Details</span></button>
+            <button type="button" class="menu-item" onclick="openModal('pinModal')"><i class="fas fa-lock"></i> <span
+                    data-i18n="dash_parent_pin">Parent PIN</span></button>
+        </div>
+        <div class="sidebar-socials" style="display: flex; justify-content: center; gap: 15px; padding: 10px 0;">
+            <a href="https://t.me/Zh4ckz" target="_blank" style="color: var(--text-muted); transition: 0.3s;"><i
+                    class="fab fa-telegram-plane"></i></a>
+            <a href="https://twitter.com/tomsyex1" target="_blank"
+                style="color: var(--text-muted); transition: 0.3s;"><i class="fab fa-twitter"></i></a>
+            <a href="https://youtube.com/Zh4ckz_Support" target="_blank"
+                style="color: var(--text-muted); transition: 0.3s;"><i class="fab fa-youtube"></i></a>
+        </div>
+        <div class="sidebar-menu" style="flex: 0;">
+            <button type="button" class="menu-item" onclick="logout()"><i class="fas fa-sign-out-alt"></i> <span
+                    data-i18n="dash_logout">Logout</span></button>
+        </div>
+    </aside>
+
+    <!-- Top Navbar -->
+    <nav class="top-navbar">
+        <div class="nav-links">
+            <a href="/" class="nav-home"><i class="fas fa-home"></i> <span data-i18n="footer_home">Home</span></a>
+            <a href="/apps.html" class="nav-home"><i class="fas fa-download"></i> <span
+                    data-i18n="nav_get_app">Get the App</span></a>
+            <a href="/contact-us.html" class="nav-home"><i class="fas fa-envelope"></i> <span
+                    data-i18n="dash_contact">Contact</span></a>
+            <div id="lang-switcher-mount"></div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <div class="stats-header">
+            <div class="stat-cards">
+                <div class="stat-card">
+                    <span class="label" data-i18n="dash_device_mac">Device MAC</span>
+                    <span class="value"><i class="fas fa-tv"></i> <span id="display-mac">Loading...</span></span>
+                </div>
+                <div class="stat-card">
+                    <span class="label" data-i18n="dash_device_model">Device Model</span>
+                    <span class="value"><i class="fas fa-mobile-alt"></i> <span
+                            id="display-model">Loading...</span></span>
+                </div>
+                <div class="stat-card">
+                    <span class="label" data-i18n="dash_total_playlists">Total Playlists</span>
+                    <span class="value"><i class="fas fa-layer-group"></i> <span id="display-count">0</span></span>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button type="button" class="device-key-badge" id="btn-device-key" onclick="openModal('accountModal')"
+                    title="Account details"><i class="fas fa-key"></i> KEY: Loading...</button>
+                <button class="btn-action" onclick="openModal('m3uModal')"><i class="fas fa-plus"></i> Add M3U</button>
+                <button class="btn-action" onclick="openModal('xtreamModal')"><i class="fas fa-plus"></i> Add
+                    Xtream</button>
+            </div>
+            <div id="apk-portal-info" class="apk-portal-info"></div>
+        </div>
+
+        <div class="table-container">
+            <div class="search-bar">
+                <div style="display: flex; align-items: center; gap: 15px; flex: 1;">
+                    <i class="fas fa-search" style="color: var(--text-muted);"></i>
+                    <input type="text" placeholder="Search playlists..." id="searchInput"
+                        style="width: 100%; max-width: 300px;">
+                </div>
+                <button class="btn-action" id="btn-delete-selected"
+                    style="display: none; background: var(--danger); box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3); padding: 8px 16px; font-size: 0.85rem;"
+                    onclick="deleteSelectedPlaylists()">
+                    <i class="fas fa-trash"></i> Delete Selected (<span id="selected-count">0</span>)
+                </button>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 5%; text-align: center;"><input type="checkbox" id="selectAll"
+                                class="playlist-checkbox"></th>
+                        <th style="width: 18%;">Playlist Name</th>
+                        <th style="width: 32%;">URL / Host</th>
+                        <th style="width: 12%;">Username</th>
+                        <th style="width: 12%;">Password</th>
+                        <th style="width: 11%; text-align: center;">Active</th>
+                        <th style="width: 10%;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="playlists-container">
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 40px; color: var(--text-muted);">Loading
+                            playlists...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </main>
+
+    <!-- Account Modal -->
+    <div class="modal-overlay" id="accountModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 data-i18n="dash_account">Account Details</h3>
+                <button class="close-btn" onclick="closeModal('accountModal')"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="account-row">
+                <span class="label" data-i18n="dash_device_mac">Device MAC</span>
+                <span class="value" id="account-mac">—</span>
+            </div>
+            <div class="account-row">
+                <span class="label" data-i18n="dash_device_model">Device Model</span>
+                <span class="value" id="account-model">—</span>
+            </div>
+            <div class="account-row">
+                <span class="label" data-i18n="dash_device_key">Device Key</span>
+                <span class="value" id="account-key">—</span>
+            </div>
+            <div class="account-row">
+                <span class="label" data-i18n="dash_expiry">Expiry</span>
+                <span class="value" id="account-expiry">—</span>
+            </div>
+            <div class="account-row">
+                <span class="label" data-i18n="dash_total_playlists">Total Playlists</span>
+                <span class="value" id="account-playlists">0</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- M3U Modal -->
+    <div class="modal-overlay" id="m3uModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Add M3U Playlist</h3>
+                <button class="close-btn" onclick="closeModal('m3uModal')"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="form-m3u">
+                <div class="input-group">
+                    <label>Playlist Name</label>
+                    <input type="text" id="m3u-name" placeholder="e.g. Live Sports" required>
+                </div>
+                <div class="input-group">
+                    <label>M3U URL (or choose a local file below)</label>
+                    <input type="url" id="m3u-url" placeholder="http://domain.com/playlist.m3u">
+                </div>
+                <div class="input-group">
+                    <label>Local M3U File</label>
+                    <input type="file" id="m3u-file" accept=".m3u,.m3u8,.txt,application/x-mpegURL,audio/x-mpegurl">
+                    <small style="color:var(--text-muted)">Upload stores the file in your Zh4ckz cloud so APK, website and TV can load it.</small>
+                </div>
+                <div class="input-group">
+                    <label>Parent PIN (Optional - Leave blank to skip)</label>
+                    <input type="number" id="m3u-pin" placeholder="e.g. 1234" maxlength="4"
+                        oninput="javascript: if (this.value.length > this.maxLength) this.value = this.value.slice(0, this.maxLength);">
+                </div>
+                <button type="submit" class="btn-submit" id="btn-submit-m3u">Save Playlist</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Xtream Modal -->
+    <div class="modal-overlay" id="xtreamModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Add Xtream Playlist</h3>
+                <button class="close-btn" onclick="closeModal('xtreamModal')"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="form-xtream">
+                <div class="input-group">
+                    <label>Playlist Name</label>
+                    <input type="text" id="xtream-name" placeholder="e.g. Premium VIP" required>
+                </div>
+                <div class="input-group">
+                    <label>Server URL</label>
+                    <input type="url" id="xtream-url" placeholder="http://domain.com:8080" required>
+                </div>
+                <div style="display: flex; gap: 15px;">
+                    <div class="input-group" style="flex: 1;">
+                        <label>Username</label>
+                        <input type="text" id="xtream-user" placeholder="Your username" required>
+                    </div>
+                    <div class="input-group" style="flex: 1;">
+                        <label>Password</label>
+                        <input type="password" id="xtream-pass" placeholder="Your password" required>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>Parent PIN (Optional - Leave blank to skip)</label>
+                    <input type="number" id="xtream-pin" placeholder="e.g. 1234" maxlength="4"
+                        oninput="javascript: if (this.value.length > this.maxLength) this.value = this.value.slice(0, this.maxLength);">
+                </div>
+                <button type="submit" class="btn-submit" id="btn-submit-xtream">Save Playlist</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Parent PIN Modal -->
+    <div class="modal-overlay" id="pinModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Manage Parent PIN</h3>
+                <button class="close-btn" onclick="closeModal('pinModal')"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="form-manage-pin">
+                <div class="input-group">
+                    <label>Select Playlist</label>
+                    <select id="pin-playlist-select" required
+                        style="width: 100%; background: #0f1014; border: 1px solid var(--border-color); color: #fff; padding: 12px 15px; border-radius: 8px; outline: none; transition: 0.3s; margin-bottom: 15px;"></select>
+                </div>
+                <div class="input-group">
+                    <label>New PIN (4 Digits) - Leave blank to remove PIN</label>
+                    <input type="number" id="pin-manage-input" placeholder="e.g. 1234" maxlength="4"
+                        oninput="javascript: if (this.value.length > this.maxLength) this.value = this.value.slice(0, this.maxLength);">
+                </div>
+                <button type="submit" class="btn-submit" id="btn-submit-manage-pin">Save PIN</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Playlist Modal -->
+    <div class="modal-overlay" id="editModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Edit Playlist</h3>
+                <button class="close-btn" onclick="closeModal('editModal')"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="form-edit">
+                <input type="hidden" id="edit-index">
+                <div class="input-group">
+                    <label>Playlist Name</label>
+                    <input type="text" id="edit-name" placeholder="e.g. My Playlist" required>
+                </div>
+                <div class="input-group">
+                    <label id="edit-url-label">M3U URL</label>
+                    <input type="url" id="edit-url" placeholder="http://..." required>
+                </div>
+                <div id="edit-xtream-fields" style="display: none;">
+                    <div style="display: flex; gap: 15px;">
+                        <div class="input-group" style="flex: 1;">
+                            <label>Username</label>
+                            <input type="text" id="edit-user" placeholder="Your username">
+                        </div>
+                        <div class="input-group" style="flex: 1;">
+                            <label>Password</label>
+                            <input type="password" id="edit-pass" placeholder="Your password">
+                        </div>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>Parent PIN (Optional - Leave blank to remove PIN)</label>
+                    <input type="number" id="edit-pin" placeholder="e.g. 1234" maxlength="4"
+                        oninput="javascript: if (this.value.length > this.maxLength) this.value = this.value.slice(0, this.maxLength);">
+                </div>
+                <button type="submit" class="btn-submit" id="btn-submit-edit">Update Playlist</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="../js/apk-servers-cloud.js"></script>
+    <script type="module">
+        import { db, storage } from '../js/firebase-init.js';
+        import { doc, getDoc, updateDoc, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+
+        // Session Check
+        const sessionStr = localStorage.getItem('zh4ckz_device_session');
+        if (!sessionStr) window.location.href = '/api/device';
+        const session = JSON.parse(sessionStr);
+
+        // Use docId from login when available (matches Firestore document path)
+        const docRef = doc(db, "devices", session.docId || session.mac);
+
+        function approvalBadge(playlist) {
+            const status = String(playlist.approvalStatus || 'approved').toLowerCase();
+            if (status === 'pending') return '<span class="inactive-badge" style="color:#fbbf24;border-color:#fbbf24;">Pending admin approval</span>';
+            if (status === 'denied') return '<span class="inactive-badge" style="color:#ef4444;border-color:#ef4444;">Denied</span>';
+            return '<span class="active-badge"><i class="fas fa-check-circle"></i> Approved</span>';
+        }
+
+        // Fetch and Render Playlists
+        async function loadPlaylists() {
+            const container = document.getElementById('playlists-container');
+            try {
+                const snap = await getDoc(docRef);
+                if (snap.exists()) {
+                    const data = snap.data();
+                    let playlists = data.playlists || [];
+
+                    // Update Headers
+                    document.getElementById('display-mac').innerText = data.macAddress || session.mac;
+                    document.getElementById('display-model').innerText = data.model || 'Unknown Device';
+                    document.getElementById('display-count').innerText = playlists.length;
+                    const deviceKey = data.deviceKey || session.key || '—';
+                    document.getElementById('btn-device-key').innerHTML = `<i class="fas fa-key"></i> KEY: ${deviceKey}`;
+
+                    document.getElementById('account-mac').innerText = data.macAddress || session.mac;
+                    document.getElementById('account-model').innerText = data.model || 'Unknown Device';
+                    document.getElementById('account-key').innerText = deviceKey;
+                    document.getElementById('account-expiry').innerText = data.expiryDate || session.expiry || '—';
+                    document.getElementById('account-playlists').innerText = playlists.length;
+
+                    // Reset Select All and Delete Selected Button
+                    const selectAll = document.getElementById('selectAll');
+                    if (selectAll) selectAll.checked = false;
+                    updateDeleteSelectedButton();
+
+                    // Auto-resolution: Ensure exactly one playlist is active if there is at least one playlist
+                    if (playlists.length > 0) {
+                        const activeCount = playlists.filter(p => p.active === true).length;
+
+                        if (activeCount !== 1) {
+                            let hasChanged = false;
+
+                            if (activeCount > 1) {
+                                // Keep only the first active one, set others to inactive
+                                let firstActiveFound = false;
+                                playlists = playlists.map(p => {
+                                    if (p.active === true) {
+                                        if (!firstActiveFound) {
+                                            firstActiveFound = true;
+                                            return p;
+                                        } else {
+                                            hasChanged = true;
+                                            return { ...p, active: false };
+                                        }
+                                    }
+                                    return p;
+                                });
+                            } else {
+                                // No active playlist, set the first one to active
+                                playlists = playlists.map((p, idx) => {
+                                    if (idx === 0) {
+                                        hasChanged = true;
+                                        return { ...p, active: true };
+                                    }
+                                    return p;
+                                });
+                            }
+
+                            if (hasChanged) {
+                                try {
+                                    await updateDoc(docRef, { playlists: playlists });
+                                } catch (err) {
+                                    console.error("Error auto-resolving active playlists:", err);
+                                }
+                            }
+                        }
+                    }
+
+                    if (playlists.length === 0) {
+                        container.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 40px; color: var(--text-muted);">No playlists found. Add one from the buttons above.</td></tr>`;
+                        return;
+                    }
+
+                    container.innerHTML = playlists.map((p, index) => `
+                        <tr data-index="${index}">
+                            <td style="text-align: center;">
+                                <input type="checkbox" class="playlist-checkbox" data-index="${index}" onclick="event.stopPropagation(); updateDeleteSelectedButton();">
+                            </td>
+                            <td>
+                                <div style="display:flex; align-items:center; gap:10px;">
+                                    <span class="type-badge">${p.type.toUpperCase()}</span>
+                                    <strong>${p.name}</strong>
+                                    ${approvalBadge(p)}
+                                </div>
+                            </td>
+                            <td>${p.url}</td>
+                            <td>${p.username ? p.username : '<span style="color:#64748b;">N/A</span>'}</td>
+                            <td>${p.password ? '••••••••' : '<span style="color:#64748b;">N/A</span>'}</td>
+                            <td style="text-align: center; vertical-align: middle;">
+                                <div style="display: flex; flex-direction: column; align-items: center; gap: 3px; justify-content: center;">
+                                    <label class="switch">
+                                        <input type="checkbox" ${p.active ? 'checked' : ''} onchange="setActivePlaylist(${index})">
+                                        <span class="slider"></span>
+                                    </label>
+                                    ${p.active ? '<span class="active-badge"><i class="fas fa-check-circle"></i> Active</span>' : '<span class="inactive-badge">Inactive</span>'}
+                                </div>
+                            </td>
+                            <td class="td-actions">
+                                <button class="icon-btn play" onclick="openPlayer(${index})" title="Play"><i class="fas fa-play"></i></button>
+                                <button class="icon-btn edit" onclick="openEditModal(${index})" title="Edit"><i class="fas fa-pencil-alt"></i></button>
+                                <button class="icon-btn delete" onclick="deletePlaylist(${index})" title="Delete"><i class="fas fa-trash"></i></button>
+                            </td>
+                        </tr>
+                    `).join('');
+
+                    window.currentPlaylists = playlists;
+
+                    // Update PIN Modal Select
+                    const select = document.getElementById('pin-playlist-select');
+                    select.innerHTML = playlists.map((p, index) => `<option value="${index}">${p.name} ${p.pin ? '(Locked)' : '(Unlocked)'}</option>`).join('');
+                }
+            } catch (e) {
+                console.error("Error loading playlists:", e);
+                container.innerHTML = `<tr><td colspan="6" style="text-align: center; padding: 40px; color: var(--danger);">Failed to load data.</td></tr>`;
+            }
+        }
+
+        loadPlaylists();
+        loadApkPortalInfo();
+
+        async function loadApkPortalInfo() {
+            const box = document.getElementById('apk-portal-info');
+            if (!box) return;
+            try {
+                let data;
+                if (window.Zh4ckzApkServersCloud) {
+                    data = await Zh4ckzApkServersCloud.loadMerged({ db, getDoc, doc });
+                } else {
+                    const res = await fetch('/api/apk-servers.json?t=' + Date.now(), { cache: 'no-store' });
+                    data = await res.json();
+                }
+                const categories = data.portal_categories || [];
+                let presets = (data.portal_presets || []).filter((p) => p.name && p.url);
+                const sourceNote = data._source === 'cloud' ? ' · cloud' : '';
+
+                const tags = categories.map((c) =>
+                    `<span class="apk-portal-tag">${c.label} · ${c.type}</span>`
+                ).join('');
+
+                const presetButtons = presets.map((p, idx) =>
+                    `<button type="button" class="apk-preset-btn" data-preset="${idx}">${p.name}</button>`
+                ).join('');
+
+                box.innerHTML = `
+                    <strong>APK Portal</strong>${sourceNote} — M3U, Xtream, cloud scanner presets supported.
+                    <div class="apk-portal-tags">${tags}</div>
+                    ${presets.length ? `<div style="margin-top:10px;">Ready lists (${presets.length}):</div>${presetButtons}` : '<div style="margin-top:8px;color:var(--text-muted);">No presets — use Admin IPTV Scanner.</div>'}
+                `;
+
+                box.querySelectorAll('[data-preset]').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        const preset = presets[Number(btn.dataset.preset)];
+                        if (!preset) return;
+                        const type = String(preset.type || 'M3U').toLowerCase();
+                        if (type === 'xtream') {
+                            document.getElementById('xtream-name').value = preset.name || '';
+                            document.getElementById('xtream-url').value = preset.url || '';
+                            document.getElementById('xtream-user').value = preset.username || '';
+                            document.getElementById('xtream-pass').value = preset.password || '';
+                            openModal('xtreamModal');
+                        } else {
+                            document.getElementById('m3u-name').value = preset.name || '';
+                            document.getElementById('m3u-url').value = preset.url || '';
+                            openModal('m3uModal');
+                        }
+                    });
+                });
+            } catch (e) {
+                box.innerHTML = '<strong>APK Portal</strong> — M3U ve Xtream playlist ekleyin. APK otomatik senkron eder.';
+            }
+        }
+
+        // Set Active Playlist Logic
+        window.setActivePlaylist = async function (index) {
+            if (!window.currentPlaylists || !window.currentPlaylists[index]) return;
+
+            const updatedPlaylists = window.currentPlaylists.map((p, idx) => {
+                return {
+                    ...p,
+                    active: idx === index
+                };
+            });
+
+            try {
+                await updateDoc(docRef, { playlists: updatedPlaylists });
+                loadPlaylists();
+            } catch (e) {
+                console.error("Error setting active playlist:", e);
+                alert("Error activating playlist.");
+            }
+        };
+
+        // Delete Logic
+        window.deletePlaylist = async function (index) {
+            if (!confirm("Are you sure you want to delete this playlist?")) return;
+            try {
+                const wasActive = window.currentPlaylists[index]?.active === true;
+                const updatedPlaylists = window.currentPlaylists.filter((_, idx) => idx !== index);
+
+                if (wasActive && updatedPlaylists.length > 0) {
+                    updatedPlaylists[0].active = true;
+                }
+
+                await updateDoc(docRef, { playlists: updatedPlaylists });
+                loadPlaylists();
+            } catch (e) {
+                alert("Error deleting playlist.");
+            }
+        };
+
+        // Delete Selected Playlists
+        window.deleteSelectedPlaylists = async function () {
+            const checkboxes = document.querySelectorAll('.playlist-checkbox:not(#selectAll):checked');
+            if (checkboxes.length === 0) return;
+
+            if (!confirm(`Are you sure you want to delete the ${checkboxes.length} selected playlist(s)?`)) return;
+
+            const indices = Array.from(checkboxes).map(cb => parseInt(cb.getAttribute('data-index')));
+            const anyActiveDeleted = indices.some(idx => window.currentPlaylists[idx]?.active === true);
+            const updatedPlaylists = window.currentPlaylists.filter((_, idx) => !indices.includes(idx));
+
+            if (anyActiveDeleted && updatedPlaylists.length > 0) {
+                updatedPlaylists[0].active = true;
+            }
+
+            try {
+                await updateDoc(docRef, { playlists: updatedPlaylists });
+                loadPlaylists();
+            } catch (e) {
+                console.error("Error deleting playlists:", e);
+                alert("Error deleting selected playlists.");
+            }
+        };
+
+        // Update Delete Selected Button
+        window.updateDeleteSelectedButton = function () {
+            const checkboxes = document.querySelectorAll('.playlist-checkbox:not(#selectAll)');
+            const selected = Array.from(checkboxes).filter(cb => cb.checked);
+            const deleteBtn = document.getElementById('btn-delete-selected');
+            const selectedCount = document.getElementById('selected-count');
+            const selectAll = document.getElementById('selectAll');
+
+            if (selectAll) {
+                selectAll.checked = checkboxes.length > 0 && selected.length === checkboxes.length;
+            }
+
+            if (selected.length > 0) {
+                deleteBtn.style.display = 'flex';
+                selectedCount.innerText = selected.length;
+            } else {
+                deleteBtn.style.display = 'none';
+            }
+        };
+
+        // Select All handler
+        const selectAllCheckbox = document.getElementById('selectAll');
+        if (selectAllCheckbox) {
+            selectAllCheckbox.addEventListener('change', function () {
+                const checkboxes = document.querySelectorAll('.playlist-checkbox:not(#selectAll)');
+                checkboxes.forEach(cb => {
+                    const row = cb.closest('tr');
+                    if (row && row.style.display !== 'none') {
+                        cb.checked = this.checked;
+                    }
+                });
+                updateDeleteSelectedButton();
+            });
+        }
+
+        // Search Filter Logic
+        document.getElementById('searchInput').addEventListener('input', function (e) {
+            const query = e.target.value.toLowerCase();
+            const rows = document.querySelectorAll('#playlists-container tr');
+            rows.forEach(row => {
+                const name = row.querySelector('strong')?.innerText.toLowerCase() || '';
+                const url = row.querySelector('td:nth-child(3)')?.innerText.toLowerCase() || '';
+                if (name.includes(query) || url.includes(query)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                    const cb = row.querySelector('.playlist-checkbox');
+                    if (cb) cb.checked = false;
+                }
+            });
+            updateDeleteSelectedButton();
+        });
+
+        // Edit Modal Open Logic
+        window.openEditModal = function (index) {
+            const playlist = window.currentPlaylists[index];
+            if (!playlist) return;
+
+            document.getElementById('edit-index').value = index;
+            document.getElementById('edit-name').value = playlist.name;
+            document.getElementById('edit-url').value = playlist.url;
+            document.getElementById('edit-pin').value = playlist.pin || '';
+
+            const xtreamFields = document.getElementById('edit-xtream-fields');
+            const urlLabel = document.getElementById('edit-url-label');
+            const userField = document.getElementById('edit-user');
+            const passField = document.getElementById('edit-pass');
+
+            if (playlist.type === 'xtream') {
+                xtreamFields.style.display = 'block';
+                urlLabel.innerText = 'Server URL';
+                userField.value = playlist.username || '';
+                userField.required = true;
+                passField.value = playlist.password || '';
+                passField.required = true;
+            } else {
+                xtreamFields.style.display = 'none';
+                urlLabel.innerText = 'M3U URL';
+                userField.value = '';
+                userField.required = false;
+                passField.value = '';
+                passField.required = false;
+            }
+
+            openModal('editModal');
+        };
+
+        // Open Player Logic
+        window.openPlayer = function (index) {
+            window.location.href = `/player-box?playlistIndex=${index}`;
+        };
+
+        // Modals
+        window.openModal = function (id) { document.getElementById(id).classList.add('active'); }
+        window.closeModal = function (id) { document.getElementById(id).classList.remove('active'); }
+
+        // Close modal on outside click
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) closeModal(overlay.id);
+            });
+        });
+
+        // Add Xtream
+        document.getElementById('form-xtream').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btn-submit-xtream');
+            const name = document.getElementById('xtream-name').value.trim();
+            const urlRaw = document.getElementById('xtream-url').value.trim();
+            const user = document.getElementById('xtream-user').value.trim();
+            const pass = document.getElementById('xtream-pass').value.trim();
+            const pin = document.getElementById('xtream-pin').value.trim();
+            const server = urlRaw.replace(/\/$/, "");
+
+            btn.disabled = true; btn.innerText = 'Saving...';
+            try {
+                const isActive = (!window.currentPlaylists || window.currentPlaylists.length === 0);
+                const playlist = {
+                    type: 'xtream',
+                    name: name,
+                    url: server,
+                    username: user,
+                    password: pass,
+                    addedAt: new Date().toISOString(),
+                    active: isActive,
+                    approvalStatus: 'pending',
+                    approvalRequestedAt: new Date().toISOString(),
+                    approvalSource: 'device-dashboard'
+                };
+                if (pin.length === 4) playlist.pin = pin;
+
+                const updatedPlaylists = [...(window.currentPlaylists || [])];
+                updatedPlaylists.push(playlist);
+
+                await updateDoc(docRef, { playlists: updatedPlaylists });
+                document.getElementById('form-xtream').reset();
+                closeModal('xtreamModal');
+                alert("Playlist sent to admin approval. It will appear on TV after approval.");
+                loadPlaylists();
+            } catch (err) { alert("Error saving playlist."); }
+            btn.disabled = false; btn.innerText = 'Save Playlist';
+        });
+
+        // Add M3U
+        document.getElementById('form-m3u').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btn-submit-m3u');
+            const name = document.getElementById('m3u-name').value.trim();
+            let url = document.getElementById('m3u-url').value.trim();
+            const file = document.getElementById('m3u-file').files[0];
+            const pin = document.getElementById('m3u-pin').value.trim();
+
+            btn.disabled = true; btn.innerText = 'Saving...';
+            try {
+                if (!url && !file) throw new Error("Choose an M3U file or enter an M3U URL.");
+                if (file) {
+                    if (file.size > 20 * 1024 * 1024) throw new Error("M3U file is larger than 20 MB.");
+                    const safeName = file.name.replace(/[^a-zA-Z0-9._-]+/g, '_');
+                    const deviceId = String(session.docId || session.mac).replace(/[^a-zA-Z0-9_-]+/g, '_');
+                    const storageRef = ref(storage, `device-playlists/${deviceId}/${Date.now()}-${safeName}`);
+                    const snapshot = await uploadBytes(storageRef, file, { contentType: 'audio/x-mpegurl' });
+                    url = await getDownloadURL(snapshot.ref);
+                }
+                const isActive = (!window.currentPlaylists || window.currentPlaylists.length === 0);
+                const playlist = {
+                    type: 'M3U',
+                    name: name,
+                    url: url,
+                    addedAt: new Date().toISOString(),
+                    active: isActive,
+                    approvalStatus: 'pending',
+                    approvalRequestedAt: new Date().toISOString(),
+                    approvalSource: file ? 'device-dashboard-file' : 'device-dashboard'
+                };
+                if (pin.length === 4) playlist.pin = pin;
+
+                const updatedPlaylists = [...(window.currentPlaylists || [])];
+                updatedPlaylists.push(playlist);
+
+                await updateDoc(docRef, { playlists: updatedPlaylists });
+                document.getElementById('form-m3u').reset();
+                closeModal('m3uModal');
+                alert("Playlist sent to admin approval. It will appear on TV after approval.");
+                loadPlaylists();
+            } catch (err) { alert(err.message || "Error saving playlist."); }
+            btn.disabled = false; btn.innerText = 'Save Playlist';
+        });
+
+        // Edit Playlist Submit
+        document.getElementById('form-edit').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btn-submit-edit');
+            const index = parseInt(document.getElementById('edit-index').value);
+            const playlist = window.currentPlaylists[index];
+            if (!playlist) return;
+
+            const name = document.getElementById('edit-name').value.trim();
+            const urlRaw = document.getElementById('edit-url').value.trim();
+            const pin = document.getElementById('edit-pin').value.trim();
+
+            btn.disabled = true; btn.innerText = 'Updating...';
+            try {
+                const updatedPlaylists = [...window.currentPlaylists];
+                updatedPlaylists[index].name = name;
+                updatedPlaylists[index].url = playlist.type === 'xtream' ? urlRaw.replace(/\/$/, "") : urlRaw;
+                updatedPlaylists[index].approvalStatus = 'pending';
+                updatedPlaylists[index].approvalRequestedAt = new Date().toISOString();
+                updatedPlaylists[index].approvalSource = 'device-dashboard-edit';
+                delete updatedPlaylists[index].approvedAt;
+                delete updatedPlaylists[index].deniedAt;
+
+                if (pin.length === 4) {
+                    updatedPlaylists[index].pin = pin;
+                } else {
+                    delete updatedPlaylists[index].pin;
+                }
+
+                if (playlist.type === 'xtream') {
+                    updatedPlaylists[index].username = document.getElementById('edit-user').value.trim();
+                    updatedPlaylists[index].password = document.getElementById('edit-pass').value.trim();
+                }
+
+                await updateDoc(docRef, { playlists: updatedPlaylists });
+                closeModal('editModal');
+                loadPlaylists();
+            } catch (err) {
+                console.error("Error updating playlist:", err);
+                alert("Error updating playlist.");
+            }
+            btn.disabled = false; btn.innerText = 'Update Playlist';
+        });
+
+        // Logout
+        window.logout = function () {
+            localStorage.removeItem('zh4ckz_device_session');
+            window.location.href = '/api/device';
+        };
+
+        // Manage PIN Form
+        document.getElementById('form-manage-pin').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btn-submit-manage-pin');
+            const select = document.getElementById('pin-playlist-select');
+            const index = select.value;
+            const newPin = document.getElementById('pin-manage-input').value.trim();
+
+            if (!window.currentPlaylists || window.currentPlaylists.length === 0) return;
+
+            btn.disabled = true; btn.innerText = 'Saving...';
+            try {
+                const updatedPlaylists = [...window.currentPlaylists];
+                if (newPin.length === 4) {
+                    updatedPlaylists[index].pin = newPin;
+                } else {
+                    delete updatedPlaylists[index].pin;
+                }
+
+                await updateDoc(docRef, { playlists: updatedPlaylists });
+                document.getElementById('form-manage-pin').reset();
+                closeModal('pinModal');
+                loadPlaylists();
+                alert("PIN settings updated!");
+            } catch (err) {
+                console.error("Error updating PIN:", err);
+                alert("Error updating PIN.");
+            }
+            btn.disabled = false; btn.innerText = 'Save PIN';
+        });
+
+    </script>
+    <script src="../js/i18n.js"></script>
+    <script src="../js/panel-i18n.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,24 @@
+{
+    "bein_embeds":  [
+                        {
+                            "isim":  "LIVEKORA.VIP",
+                            "url":  "https://live.bb6.dpdns.org/albaplayer/ch1/?serv=1",
+                            "fallbackUrl":  "https://live.bb6.dpdns.org/albaplayer/ch1/?serv=1",
+                            "type":  "iframe",
+                            "isActiv":  true,
+                            "isHidden":  false
+                        }
+                    ],
+    "bein_servers":  [
+                         {
+                             "isim":  "tsn1",
+                             "url":  "https://live01-cn-ali.bvjicd.com/live/43639055.m3u8",
+                             "type":  "M3U",
+                             "isActiv":  true,
+                             "isHidden":  false,
+                             "qualityGroup":  "tsn1",
+                             "qualityLabel":  "Auto",
+                             "defaultQuality":  false
+                         }
+                     ]
+}

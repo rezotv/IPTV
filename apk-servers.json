@@ -1,0 +1,77 @@
+{
+    "version": 2,
+    "generatedAt": "2026-07-06T19:17:57.861Z",
+    "count": 1,
+    "portals": [
+        {
+            "url": "",
+            "username": "",
+            "password": "",
+            "expiry": "",
+            "activeConnections": "1",
+            "maxConnections": "1"
+        }
+    ],
+    "bein_servers": [
+        {
+            "isim": "",
+            "url": "",
+            "type": "M3U",
+            "isActiv": true,
+            "isHidden": false
+        }
+    ],
+    "sport_servers": [
+        {
+            "isim": "",
+            "url": "",
+            "fallbackUrl": "",
+            "type": "iframe",
+            "isActiv": true,
+            "isHidden": false
+        }
+    ],
+    "bein_embeds": [],
+    "manual_portals": [],
+    "portal_presets": [
+        {
+            "name": "",
+            "url": "",
+            "type": "M3U",
+            "username": "",
+            "password": "",
+            "isActiv": true,
+            "isActive": true,
+            "isHidden": false,
+            "expiry": "",
+            "activeConnections": "",
+            "maxConnections": ""
+        }
+    ],
+    "portal_categories": [
+        {
+            "id": "m3u",
+            "label": "",
+            "type": "M3U",
+            "hint": "",
+            "isActiv": true,
+            "isHidden": false
+        },
+        {
+            "id": "m3u",
+            "label": "",
+            "type": "M3U",
+            "hint": "",
+            "isActiv": true,
+            "isHidden": false
+        },
+        {
+            "id": "m3u",
+            "label": "",
+            "type": "M3U",
+            "hint": "",
+            "isActiv": true,
+            "isHidden": false
+        }
+    ]
+}
